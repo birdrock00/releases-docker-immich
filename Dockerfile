@@ -24,7 +24,10 @@ RUN \
   curl -fL -o /tmp/immich.tar.gz \
     "https://github.com/immich-app/immich/archive/${IMMICH_VERSION}.tar.gz" && \
   tar xf /tmp/immich.tar.gz -C /tmp/immich --strip-components=1 && \
-  rm /tmp/immich.tar.gz
+  rm /tmp/immich.tar.gz && \
+  echo "**** patch: relax pgvector version gate to allow 1.x (immich predates pgvector 1.0.0; 1.0.0 is API-compatible and the first release for PG19) ****" && \
+  sed -i "/VECTOR_VERSION_RANGE/s|>=0.5 <1|>=0.5 <2|" /tmp/immich/server/src/constants.ts && \
+  grep -q "VECTOR_VERSION_RANGE = '>=0.5 <2'" /tmp/immich/server/src/constants.ts
 
 # =============================================================================
 # media-deps: Immich media/runtime dependencies
