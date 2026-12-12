@@ -25,22 +25,49 @@ url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_ar
 url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690947"
 provenance = "github-attestations"
 
+[[tools."github:oxc-project/oxc"]]
+version = "0.82.0"
+backend = "github:oxc-project/oxc"
+specifiers = ["0.82.0"]
+
+[tools."github:oxc-project/oxc".options]
+matching_regex = "^oxfmt-"
+version_prefix = "oxfmt_v"
+
+[tools."github:oxc-project/oxc"."platforms.linux-arm64"]
+checksum = "sha256:3ada548274de095b8edb54741166f0aebc91561e7a1f5ed84299b872d64fe229"
+url = "https://github.com/oxc-project/oxc/releases/download/oxfmt_v0.82.0/oxfmt-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/845076528"
+provenance = "github-attestations"
+
+[tools."github:oxc-project/oxc"."platforms.linux-x64"]
+checksum = "sha256:5986c149588d6d2023a735767d8acf0d518112b7c5e5de3e14dba32453b2e609"
+url = "https://github.com/oxc-project/oxc/releases/download/oxfmt_v0.82.0/oxfmt-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/845076654"
+provenance = "github-attestations"
+
+[tools."github:oxc-project/oxc"."platforms.macos-arm64"]
+checksum = "sha256:cf2e332a6b53b981ca48e568c9f3891dc607d6dec1e60cb1b7a5404f68b89866"
+url = "https://github.com/oxc-project/oxc/releases/download/oxfmt_v0.82.0/oxfmt-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/845076526"
+provenance = "github-attestations"
+
 [[tools.go]]
-version = "1.27.4"
+version = "1.27.5"
 backend = "core:go"
-specifiers = ["1.27.4"]
+specifiers = ["1.27.5"]
 
 [tools.go."platforms.linux-arm64"]
-checksum = "sha256:3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
-url = "https://dl.google.com/go/go1.27.4.linux-arm64.tar.gz"
+checksum = "sha256:6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb"
+url = "https://dl.google.com/go/go1.27.5.linux-arm64.tar.gz"
 
 [tools.go."platforms.linux-x64"]
-checksum = "sha256:7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
-url = "https://dl.google.com/go/go1.27.4.linux-amd64.tar.gz"
+checksum = "sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+url = "https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz"
 
 [tools.go."platforms.macos-arm64"]
-checksum = "sha256:91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
-url = "https://dl.google.com/go/go1.27.4.darwin-arm64.tar.gz"
+checksum = "sha256:fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0"
+url = "https://dl.google.com/go/go1.27.5.darwin-arm64.tar.gz"
 
 [[tools.hadolint]]
 version = "2.16.1"
@@ -135,70 +162,67 @@ url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/83
 provenance = "github-attestations"
 
 [[tools.node]]
-version = "26.13.1"
+version = "26.15.0"
 backend = "core:node"
-specifiers = ["26.13.1"]
+specifiers = ["26.15.0"]
 
 [tools.node."platforms.linux-arm64"]
-checksum = "sha256:80a330b35415382878df18d41afbd106ea89bfb3be0087d6608e289a14c5cc7d"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-arm64.tar.gz"
+checksum = "sha256:7fee839b2ac4e5f1ed4cf56c2e484b317e9ca8e06b7829fa10ba465a98251e67"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-arm64.tar.gz"
 
 [tools.node."platforms.linux-x64"]
-checksum = "sha256:518674de2b621728a5e4486f5fb3b7d2900bb3cc4aa97969edaa463db99f9778"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.gz"
+checksum = "sha256:a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz"
 
 [tools.node."platforms.macos-arm64"]
-checksum = "sha256:aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-darwin-arm64.tar.gz"
-
-[[tools.oxfmt]]
-version = "0.75.0"
-aube = { path = "locks/oxfmt/0.75.0", digest = "sha256:1d4f470a5dbba272218132db6ff9ba1911075d29dcd3253a0e02b4a5037a8a23" }
-backend = "npm:oxfmt"
-specifiers = ["0.75.0"]
+checksum = "sha256:6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz"
 
 [[tools.regctl]]
-version = "0.11.7"
+version = "0.12.0"
 backend = "aqua:regclient/regclient/regctl"
-specifiers = ["0.11.7"]
+specifiers = ["0.12.0"]
 
 [tools.regctl."platforms.linux-arm64"]
-checksum = "sha256:9f349bab5c407ac04f3dabf99c7c7a6b0f9e9723c23f2775380e804d02c6dbb9"
-url = "https://github.com/regclient/regclient/releases/download/v0.11.7/regctl-linux-arm64"
-url_api = "https://api.github.com/repos/regclient/regclient/releases/assets/660897956"
+checksum = "sha256:e9fff169d2e659241f04d385306d1c2bf057d2e0de607367c9f7506c9787014d"
+url = "https://github.com/regclient/regclient/releases/download/v0.12.0/regctl-linux-arm64"
+url_api = "https://api.github.com/repos/regclient/regclient/releases/assets/829311651"
 provenance = "cosign"
 
 [tools.regctl."platforms.linux-x64"]
-checksum = "sha256:3737fbbdd791e04e7a831640b681f3397a376498e80e2ad9b1b2d27296f239bc"
-url = "https://github.com/regclient/regclient/releases/download/v0.11.7/regctl-linux-amd64"
-url_api = "https://api.github.com/repos/regclient/regclient/releases/assets/660897960"
+checksum = "sha256:5d29de7d03b04b50e03d7504bf57430d0d0cb434ffa126989b09960f1b0180e4"
+url = "https://github.com/regclient/regclient/releases/download/v0.12.0/regctl-linux-amd64"
+url_api = "https://api.github.com/repos/regclient/regclient/releases/assets/829311633"
 provenance = "cosign"
 
 [tools.regctl."platforms.macos-arm64"]
-checksum = "sha256:8ac077a1eeb834d3053714e86ccbd838d0da46567df8cd7c2695d1a19135bf60"
-url = "https://github.com/regclient/regclient/releases/download/v0.11.7/regctl-darwin-arm64"
-url_api = "https://api.github.com/repos/regclient/regclient/releases/assets/660897975"
+checksum = "sha256:6001ea1a5e34eaf55bb23be2814e5c051faba4d490398b0ccf87558256edaf94"
+url = "https://github.com/regclient/regclient/releases/download/v0.12.0/regctl-darwin-arm64"
+url_api = "https://api.github.com/repos/regclient/regclient/releases/assets/829311711"
 provenance = "cosign"
 
 [[tools.shellcheck]]
-version = "0.11.0"
+version = "0.12.0"
 backend = "aqua:koalaman/shellcheck"
-specifiers = ["0.11.0"]
+specifiers = ["0.12.0"]
 
 [tools.shellcheck."platforms.linux-arm64"]
-checksum = "sha256:12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
-url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.xz"
-url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056934"
+checksum = "sha256:ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569078"
 
 [tools.shellcheck."platforms.linux-x64"]
-checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
-url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz"
-url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056942"
+checksum = "sha256:28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569156"
 
 [tools.shellcheck."platforms.macos-arm64"]
-checksum = "sha256:56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79"
-url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.xz"
-url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056932"
+checksum = "sha256:4ea9ce683eb2a3350fb87940161b0c2c15e5d98dff3f410860401c9c9664c11a"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569010"
 
 [[tools.yq]]
 version = "4.54.3"
