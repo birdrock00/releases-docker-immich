@@ -24,10 +24,7 @@ RUN \
   curl -fL -o /tmp/immich.tar.gz \
     "https://github.com/immich-app/immich/archive/${IMMICH_VERSION}.tar.gz" && \
   tar xf /tmp/immich.tar.gz -C /tmp/immich --strip-components=1 && \
-  rm /tmp/immich.tar.gz && \
-  echo "**** patch: relax pgvector version gate to allow 1.x (immich predates pgvector 1.0.0; 1.0.0 is API-compatible and the first release for PG19) ****" && \
-  sed -i "/VECTOR_VERSION_RANGE/s|>=0.5 <1|>=0.5 <2|" /tmp/immich/server/src/constants.ts && \
-  grep -q "VECTOR_VERSION_RANGE = '>=0.5 <2'" /tmp/immich/server/src/constants.ts
+  rm /tmp/immich.tar.gz
 
 # =============================================================================
 # media-deps: Immich media/runtime dependencies
@@ -93,6 +90,7 @@ RUN \
     postgresql-client-16 \
     postgresql-client-17 \
     postgresql-client-18 \
+    postgresql-client-19 \
     unzip && \
   echo "**** install media runtime packages ****" && \
   apt-get install --no-install-recommends -y \
@@ -159,7 +157,7 @@ RUN \
   FFMPEG_ARCH="${TARGETARCH:-$(dpkg --print-architecture)}" && \
   FFMPEG_DEBIAN_RELEASE="resolute" && \
   FFMPEG_VERSION=$(jq -cr '.version' /tmp/immich-dependencies/server/packages/ffmpeg.json) && \
-  FFMPEG_ASSET="jellyfin-ffmpeg7_${FFMPEG_VERSION}-${FFMPEG_DEBIAN_RELEASE}_${FFMPEG_ARCH}.deb" && \
+  FFMPEG_ASSET="jellyfin-ffmpeg${FFMPEG_VERSION%%.*}_${FFMPEG_VERSION}-${FFMPEG_DEBIAN_RELEASE}_${FFMPEG_ARCH}.deb" && \
   curl -f -o \
     /tmp/ffmpeg.deb -L \
     "https://github.com/jellyfin/jellyfin-ffmpeg/releases/download/v${FFMPEG_VERSION}/${FFMPEG_ASSET}" && \
@@ -180,6 +178,7 @@ RUN \
     --JPEGLI_LIBJPEG_LIBRARY_SOVERSION 8 \
     --JPEGLI_LIBJPEG_LIBRARY_VERSION 8.2.2 && \
   ./libjxl.sh && \
+  ./libultrahdr.sh && \
   ./libheif.sh && \
   ./libraw.sh && \
   ./imagemagick.sh && \
@@ -272,15 +271,17 @@ COPY --from=source /tmp/immich /tmp/immich
 ENV \
   IMMICH_BUILD_DATA="/app/immich/data" \
   IMMICH_ENV="production" \
-  IMMICH_MACHINE_LEARNING_URL="http://127.0.0.1:3003" \
   IMMICH_MEDIA_LOCATION="/photos" \
   MACHINE_LEARNING_CACHE_FOLDER="/config/machine-learning/models" \
   NVIDIA_DRIVER_CAPABILITIES="compute,video,utility" \
   TRANSFORMERS_CACHE="/config/machine-learning/models" \
-  MISE_TRUSTED_CONFIG_PATHS="/tmp/immich/mise.toml" \
+  MISE_TRUSTED_CONFIG_PATHS="/tmp/immich/mise.toml:/tmp/immich/native/mise.toml" \
   MISE_DATA_DIR="/buildcache/mise" \
-  MISE_DISABLE_TOOLS="flutter" \
-  NODE_OPTIONS="--max-old-space-size=8192"
+  MISE_DISABLE_TOOLS="flutter,rust" \
+  NODE_OPTIONS="--max-old-space-size=8192" \
+  RUSTUP_HOME="/usr/local/rustup" \
+  CARGO_HOME="/usr/local/cargo" \
+  PATH="/usr/local/cargo/bin:${PATH}"
 
 WORKDIR /tmp/immich
 
@@ -311,6 +312,7 @@ RUN \
     librsvg2-dev \
     libspng-dev \
     libwebp-dev \
+    nasm \
     pkg-config \
     python3 && \
   apt-get install --no-install-recommends -y \
@@ -321,6 +323,16 @@ RUN \
   echo "**** build plugins (mise) ****" && \
   mise install --locked && \
   mise //:plugins && \
+  echo "**** build native core ****" && \
+  MISE_DISABLE_TOOLS="flutter" mise --cd /tmp/immich/native install --locked rust && \
+  cat /proc/sys/kernel/random/uuid | tr -d - > /etc/machine-id && \
+  pnpm \
+    --filter @immich/native-core \
+    --frozen-lockfile \
+    install && \
+  pnpm \
+    --filter @immich/native-core \
+    build && \
   echo "**** build server ****" && \
   pnpm \
     --filter @immich/sdk \
@@ -338,10 +350,6 @@ RUN \
     --prod \
     --no-optional \
     deploy /app/immich/server && \
-  SHARP_FORCE_GLOBAL_LIBVIPS=true pnpm \
-    --config.verify-deps-before-run=false \
-    --dir /app/immich/server/node_modules/sharp \
-    exec npm run build && \
   echo "**** build web ****" && \
   pnpm \
     --filter @immich/sdk \
@@ -580,7 +588,6 @@ RUN apt-get update && \
   rm -rf /var/lib/apt/lists/*
 
 ENV \
-  IMMICH_MACHINE_LEARNING_URL="http://127.0.0.1:3003" \
   MACHINE_LEARNING_CACHE_FOLDER="/config/machine-learning/models" \
   MACHINE_LEARNING_MODEL_ARENA="false" \
   MACHINE_LEARNING_MODEL_REVISION="v2" \
@@ -588,7 +595,6 @@ ENV \
   PYTHONDONTWRITEBYTECODE="1" \
   PYTHONPATH="/app/immich/machine-learning" \
   PYTHONUNBUFFERED="1" \
-  SHARP_FORCE_GLOBAL_LIBVIPS="true" \
   TRANSFORMERS_CACHE="/config/machine-learning/models" \
   CUDA_CACHE_PATH="/config/machine-learning/models/jit/cuda" \
   NEO_CACHE_DIR="/config/machine-learning/models/jit/neo"
@@ -614,9 +620,6 @@ RUN ldconfig /usr/local/lib
 # final-noml: Ubuntu, no ML — drop s6 ML service
 # =============================================================================
 FROM runtime-base AS final-noml
-
-ENV \
-  IMMICH_MACHINE_LEARNING_ENABLED="false"
 
 RUN rm -rf \
       /etc/s6-overlay/s6-rc.d/svc-machine-learning \
