@@ -25,8 +25,8 @@ Immich is a high performance self-hosted photo and video backup solution.
 Pin a specific upstream Immich release with the semver tag, optionally with the variant suffix:
 
 ```
-ghcr.io/birdrock00/immich:4.0.0
-ghcr.io/birdrock00/immich:4.0.0-cuda
+ghcr.io/birdrock00/immich:4.0.1
+ghcr.io/birdrock00/immich:4.0.1-cuda
 ```
 
 ## Requirements
